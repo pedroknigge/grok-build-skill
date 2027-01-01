@@ -67,7 +67,7 @@
 | C-011 | `--restore-code` requires `--resume`; remote needs `--worktree` | SKILL.md | `grok --help` restore-code text | `skills/grok-build/SKILL.md` | | | critical | OK | keep |
 | C-012 | Permission modes: default, acceptEdits, auto, dontAsk, bypassPermissions, plan | flags-1.0.md | `grok --help` | `skills/grok-build/references/flags-1.0.md` | | | normal | OK | keep |
 | C-013 | `grok login --device-auth` alias `--device-code` | SKILL.md | `grok login --help` | `skills/grok-build/SKILL.md` | | | normal | OK | keep |
-| C-014 | Installer has six destinations, including two AGY roots; not `~/.codex/skills/grok-build` | PUBLISH.md, install.sh | AGY loop plus existing four surfaces; no codex/skills path | `install.sh` | `agy_dests` | | critical | OK | keep |
+| C-014 | Installer has seven destinations, including two AGY roots and fx `~/.fx/skills/grok-build`; not `~/.codex/skills/grok-build` | PUBLISH.md, install.sh | AGY loop plus fx real copy plus existing four surfaces; no codex/skills path | `install.sh` | `agy_dests` / `fx_dest` | | critical | OK | keep |
 | C-015 | Project-local dest when `.git` or `.grok/config.toml` | install.sh | condition at project-local block | `install.sh` | | | normal | OK | keep (README patched) |
 | C-016 | `curl \| bash` uses `REPO_RAW`, not CWD as skill root | README, install.sh | `resolve_skill_root` | `install.sh` | `resolve_skill_root` | | critical | OK | keep |
 | C-017 | Hard-fail if shipped reference missing/empty | README, install.sh | `require_references` | `install.sh` | `require_references` | | critical | OK | keep |

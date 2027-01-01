@@ -22,7 +22,7 @@ Do **not** publish until validate + install-smoke pass. Do **not** run `./instal
 2. Keep SKILL.md slim (≤220 lines); new tables go in `references/flags-1.0.md`.
 3. Bump frontmatter `version` (stay 3.x) and `last-updated`.
 4. Update `CHANGELOG.md`, `README.md`, and installer banners in the same change.
-5. Keep both AGY destinations documented and tested: `~/.gemini/config/skills/grok-build` and `~/.gemini/antigravity-cli/skills/grok-build`; never `~/.agy/skills`.
+5. Keep both AGY destinations documented and tested: `~/.gemini/config/skills/grok-build` and `~/.gemini/antigravity-cli/skills/grok-build`; never `~/.agy/skills`. Keep the fx destination as a real copy at `~/.fx/skills/grok-build` (never a symlink).
 6. Model fallback: **`grok-4.7`**. Keep **`grok-4.7-build-fast`**, **`grok-4.6`**, and **`grok-4.5`** mentions (still available) so validators pass.
 7. Do not teach `--best-of-n`, `--check`, or `--self-verify` as live `-p` flags.
 
@@ -64,7 +64,21 @@ git commit -m "v3.2: Add native AGY skill installation"
 git push origin main
 ```
 
-Public one-liner (unpinned `main`):
+### Agent prompt (copy-paste)
+
+Paste this into your coding agent:
+
+```
+Install the grok-build skill from https://github.com/pedroknigge/grok-build-skill. Clone the repo if needed, run ./install.sh from the repo root, and confirm the skill landed in every detected host. Grok remains the CLI being driven. If Vercel fx is installed or ~/.fx exists, the installer must write a real copy (not a symlink) to ~/.fx/skills/grok-build. You can also force that copy with ./install.sh --fx. Report the destinations that were written.
+```
+
+### Linux
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pedroknigge/grok-build-skill/main/install.sh | bash
+```
+
+### macOS
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pedroknigge/grok-build-skill/main/install.sh | bash
@@ -92,9 +106,9 @@ Keep the README public one-liner on `main`, not the tag.
 
 ## After origin is updated
 
-Run `./install.sh` from this clone (local tree, not curl|bash) so Claude, Grok user skills, both AGY global roots, project-local `.grok/skills`, and Codex `AGENTS.md` refresh. The installer has **six** destinations; it does **not** replace `~/.codex/skills/grok-build` and never creates `~/.agy/skills`.
+Run `./install.sh` from this clone (local tree, not curl|bash) so Claude, Grok user skills, both AGY global roots, project-local `.grok/skills`, Vercel fx (`~/.fx/skills/grok-build` when `fx` is on PATH or `~/.fx` exists, or via `--fx`), and Codex `AGENTS.md` refresh. The installer has **seven** destinations; it does **not** replace `~/.codex/skills/grok-build` and never creates `~/.agy/skills`. The fx destination is a real directory copy, not a symlink.
 
-Verify the AGY copies after that install:
+Verify the AGY and fx copies after that install:
 
 ```bash
 test -f ~/.gemini/config/skills/grok-build/SKILL.md
@@ -102,10 +116,17 @@ test -f ~/.gemini/antigravity-cli/skills/grok-build/SKILL.md
 diff -qr skills/grok-build ~/.gemini/config/skills/grok-build
 diff -qr skills/grok-build ~/.gemini/antigravity-cli/skills/grok-build
 test ! -e ~/.agy/skills/grok-build
+# fx dest is written when fx is on PATH or ~/.fx exists
+if command -v fx >/dev/null 2>&1 || [[ -d ~/.fx ]]; then
+  test -f ~/.fx/skills/grok-build/SKILL.md
+  test ! -L ~/.fx/skills/grok-build
+  diff -qr skills/grok-build ~/.fx/skills/grok-build
+fi
 ```
 
 ## Discoverability
 
 - Grok skills are auto-discovered from `~/.grok/skills/`, project `.grok/skills/`, and additional paths in `~/.grok/config.toml`; Claude reads `~/.claude/skills/`.
 - AGY discovers global skills from `~/.gemini/config/skills/`; `~/.gemini/antigravity-cli/skills/` is the CLI compatibility mirror. Both provide `/grok-build` and semantic discovery.
+- Vercel fx discovers user skills from `~/.fx/skills/` and `~/.agents/skills/`. Invoke with `$grok-build`. fx 0.0.21 does not load `~/.claude/skills`, `~/.codex/skills`, or `~/.grok/skills`.
 - Re-running the installer (or `grok inspect`) will pick up updates quickly.
