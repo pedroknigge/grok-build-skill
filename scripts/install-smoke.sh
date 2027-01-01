@@ -38,7 +38,13 @@ mkdir -p \
   "$FAKE_HOME/.grok" \
   "$FAKE_HOME/.claude" \
   "$FAKE_HOME/.codex" \
-  "$FAKE_HOME/.gemini/config"
+  "$FAKE_HOME/.gemini/config" \
+  "$FAKE_HOME/.fx/skills"
+
+# Pre-create a symlink dest so the installer must replace it with a real copy.
+# fx does not follow symlinks in ~/.fx/skills/.
+mkdir -p "$TMPDIR/fx-symlink-target"
+ln -s "$TMPDIR/fx-symlink-target" "$FAKE_HOME/.fx/skills/grok-build"
 
 # Project-local install context (git repo) under TMPDIR
 PROJECT="$TMPDIR/project"
@@ -111,6 +117,15 @@ assert_full_skill_dir "$FAKE_HOME/.claude/skills/grok-build" "Claude Code"
 assert_full_skill_dir "$FAKE_HOME/.gemini/config/skills/grok-build" "AGY global"
 assert_full_skill_dir "$FAKE_HOME/.gemini/antigravity-cli/skills/grok-build" "AGY CLI"
 assert_full_skill_dir "$PROJECT/.grok/skills/grok-build" "project-local"
+assert_full_skill_dir "$FAKE_HOME/.fx/skills/grok-build" "Vercel fx"
+if [[ -L "$FAKE_HOME/.fx/skills/grok-build" ]]; then
+  echo "FAIL: fx destination is a symlink; fx does not follow links in ~/.fx/skills"
+  exit 1
+fi
+if [[ ! -d "$FAKE_HOME/.fx/skills/grok-build" || -L "$FAKE_HOME/.fx/skills/grok-build/SKILL.md" ]]; then
+  echo "FAIL: fx SKILL.md must be a real copied file"
+  exit 1
+fi
 if [[ -e "$FAKE_HOME/.agy" ]]; then
   echo "FAIL: installer invented unsupported $FAKE_HOME/.agy"
   exit 1
@@ -194,6 +209,11 @@ assert_full_skill_dir "$FAKE_HOME/.claude/skills/grok-build" "Claude Code (reins
 assert_full_skill_dir "$FAKE_HOME/.gemini/config/skills/grok-build" "AGY global (reinstall)"
 assert_full_skill_dir "$FAKE_HOME/.gemini/antigravity-cli/skills/grok-build" "AGY CLI (reinstall)"
 assert_full_skill_dir "$PROJECT/.grok/skills/grok-build" "project-local (reinstall)"
+assert_full_skill_dir "$FAKE_HOME/.fx/skills/grok-build" "Vercel fx (reinstall)"
+if [[ -L "$FAKE_HOME/.fx/skills/grok-build" ]]; then
+  echo "FAIL: fx destination became a symlink on reinstall"
+  exit 1
+fi
 
 echo "✓ Idempotent re-run succeeded (Codex block not duplicated)"
 
@@ -215,6 +235,10 @@ if [[ -d "$FAKE_HOME/.gemini/config/skills/grok-build" ]]; then
 fi
 if [[ -d "$FAKE_HOME/.gemini/antigravity-cli/skills/grok-build" ]]; then
   echo "FAIL: AGY CLI skill still present after uninstall"
+  exit 1
+fi
+if [[ -e "$FAKE_HOME/.fx/skills/grok-build" || -L "$FAKE_HOME/.fx/skills/grok-build" ]]; then
+  echo "FAIL: fx skill still present after uninstall"
   exit 1
 fi
 if [[ -f "$PROJECT/.grok/skills/grok-build/SKILL.md" ]] || [[ -d "$PROJECT/.grok/skills/grok-build" ]]; then
@@ -245,6 +269,44 @@ if ! echo "$out" | grep -q "Nothing to remove"; then
 fi
 
 echo "✓ Uninstall cleaned all targets"
+
+# Explicit --fx when neither fx nor ~/.fx is present
+echo "→ Explicit --fx install without fx on PATH or ~/.fx"
+FX_ONLY_HOME="$TMPDIR/fx-only-home"
+FX_ONLY_PROJECT="$TMPDIR/fx-only-project"
+mkdir -p "$FX_ONLY_HOME" "$FX_ONLY_PROJECT"
+# Keep PATH free of fx so this check proves --fx, not auto-detection.
+CLEAN_PATH=""
+IFS=':' read -r -a path_parts <<< "$PATH"
+for part in "${path_parts[@]}"; do
+  if [[ -n "$part" && -x "$part/fx" ]]; then
+    continue
+  fi
+  if [[ -z "$CLEAN_PATH" ]]; then
+    CLEAN_PATH="$part"
+  else
+    CLEAN_PATH="$CLEAN_PATH:$part"
+  fi
+done
+(
+  cd "$FX_ONLY_PROJECT"
+  HOME="$FX_ONLY_HOME" PATH="$CLEAN_PATH" GROK_BUILD_SKILL_ROOT="$REPO_ROOT" bash "$INSTALL_SH" --fx
+)
+assert_full_skill_dir "$FX_ONLY_HOME/.fx/skills/grok-build" "explicit --fx"
+if [[ -L "$FX_ONLY_HOME/.fx/skills/grok-build" ]]; then
+  echo "FAIL: explicit --fx wrote a symlink"
+  exit 1
+fi
+(
+  cd "$FX_ONLY_PROJECT"
+  HOME="$FX_ONLY_HOME" PATH="$CLEAN_PATH" GROK_BUILD_SKILL_ROOT="$REPO_ROOT" bash "$INSTALL_SH" --uninstall --fx
+)
+if [[ -e "$FX_ONLY_HOME/.fx/skills/grok-build" || -L "$FX_ONLY_HOME/.fx/skills/grok-build" ]]; then
+  echo "FAIL: explicit --fx uninstall left the skill in place"
+  exit 1
+fi
+
+echo "✓ Explicit --fx install and uninstall succeeded"
 
 echo ""
 echo "✅ All smoke tests passed"

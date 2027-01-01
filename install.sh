@@ -9,17 +9,19 @@
 #   GROK_BUILD_SKILL_ROOT=/path/to/clone ./install.sh
 #   GROK_BUILD_SKILL_RAW=https://raw.githubusercontent.com/.../main ./install.sh  # remote base
 #
-# Re-running this script is safe: Claude Code, Grok, and AGY skill directories are
+# Re-running this script is safe: Claude Code, Grok, AGY, and fx skill directories are
 # overwritten, and the Codex AGENTS.md block is replaced in place (no duplication).
 #
 # Installs the full skills/grok-build/ directory (SKILL.md + references/).
 # Install fails hard if any shipped reference file is missing.
 #
 # This installer assumes `grok` is already installed and the user has run `grok login`
-# (or device-auth). It only installs the skill definition.
+# (or device-auth). It only installs the skill definition. Grok remains the CLI
+# being driven; Claude, AGY, Codex, and Vercel fx are host agents that load the skill.
 #
 # Flags:
 #   --uninstall   Remove the skill from every detected agent.
+#   --fx          Also install (or uninstall) the Vercel fx copy at ~/.fx/skills/grok-build.
 
 set -euo pipefail
 
@@ -39,15 +41,29 @@ REFERENCE_FILES=(
   "prompt-templates.md"
 )
 
-UNINSTALL=0
-if [[ "${1:-}" == "--uninstall" ]]; then
-  UNINSTALL=1
-fi
-
 cyan()  { printf "\033[36m%s\033[0m\n" "$1"; }
 green() { printf "\033[32m%s\033[0m\n" "$1"; }
 yellow(){ printf "\033[33m%s\033[0m\n" "$1"; }
 red()   { printf "\033[31m%s\033[0m\n" "$1"; }
+
+UNINSTALL=0
+FORCE_FX=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --uninstall)
+      UNINSTALL=1
+      ;;
+    --fx)
+      FORCE_FX=1
+      ;;
+    *)
+      red "ERROR: unknown argument: $1" >&2
+      red "Usage: install.sh [--uninstall] [--fx]" >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
 
 # Resolve a trusted local skill root only when the invoking script is a real on-disk
 # path that contains SKILL.md (or GROK_BUILD_SKILL_ROOT is set).
@@ -109,9 +125,15 @@ require_references() {
   fi
 }
 
-# Install full skill directory (SKILL.md + references/) into $1
+# Install full skill directory (SKILL.md + references/) into $1.
+# Always writes a real directory copy. fx does not follow symlinks in ~/.fx/skills/.
 install_skill_dir() {
   local dest_dir="$1"
+  if [[ -L "$dest_dir" ]]; then
+    rm -f "$dest_dir"
+  elif [[ -e "$dest_dir" && ! -d "$dest_dir" ]]; then
+    rm -f "$dest_dir"
+  fi
   mkdir -p "$dest_dir/references"
 
   if [[ -n "$SKILL_ROOT" && -f "$SKILL_ROOT/$SKILL_MD" ]]; then
@@ -138,7 +160,7 @@ install_skill_dir() {
 
 remove_skill_dir() {
   local dest_dir="$1"
-  if [[ -d "$dest_dir" ]]; then
+  if [[ -L "$dest_dir" || -d "$dest_dir" ]]; then
     rm -rf "$dest_dir"
     return 0
   fi
@@ -149,6 +171,20 @@ agy_dests() {
   printf '%s\n' \
     "$HOME/.gemini/config/skills/grok-build" \
     "$HOME/.gemini/antigravity-cli/skills/grok-build"
+}
+
+fx_dest() {
+  printf '%s\n' "$HOME/.fx/skills/grok-build"
+}
+
+fx_detected() {
+  if [[ "$FORCE_FX" -eq 1 ]]; then
+    return 0
+  fi
+  if command -v fx >/dev/null 2>&1 || [[ -d "$HOME/.fx" ]]; then
+    return 0
+  fi
+  return 1
 }
 
 fetch_skill_stdout() {
@@ -265,6 +301,25 @@ if [[ -d ".git" || -f ".grok/config.toml" ]]; then
   fi
 fi
 
+# ─── Vercel fx (real copy; ~/.fx/skills does not follow symlinks) ──────────────
+fx_target="$(fx_dest)"
+if [[ "$UNINSTALL" -eq 1 ]]; then
+  if fx_detected || [[ -e "$fx_target" || -L "$fx_target" ]]; then
+    if remove_skill_dir "$fx_target"; then
+      green "✓ Removed from Vercel fx → $fx_target"
+      removed_any=1
+    fi
+  fi
+elif fx_detected; then
+  install_skill_dir "$fx_target"
+  if [[ -L "$fx_target" ]]; then
+    red "ERROR: fx destination must be a real directory copy, not a symlink: $fx_target" >&2
+    exit 1
+  fi
+  green "✓ Installed for Vercel fx → $fx_target/SKILL.md (+ references/)"
+  installed_any=1
+fi
+
 # ─── Codex CLI ────────────────────────────────────────────────────────────────
 if command -v codex >/dev/null 2>&1 || [[ -d "$HOME/.codex" ]]; then
   target="$HOME/.codex/AGENTS.md"
@@ -308,12 +363,13 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
 fi
 
 if [[ "$installed_any" -eq 0 ]]; then
-  yellow "No supported agent detected (claude / grok / agy / codex)."
+  yellow "No supported agent detected (claude / grok / agy / fx / codex)."
   yellow "Install the skill manually by copying $SKILL_REL/ to your agent's skill directory."
+  yellow "For Vercel fx: ./install.sh --fx   (writes a real copy to ~/.fx/skills/grok-build)"
   exit 1
 fi
 
-cyan "→ Done. Invoke with /grok-build (Claude Code, Grok, AGY) or auto-loaded in Codex."
+cyan "→ Done. Invoke with /grok-build (Claude Code, Grok, AGY), \$grok-build (fx), or auto-loaded in Codex."
 cyan "  Skill 3.3 targets Grok Build CLI 1.0.48 (dead flags removed; default model grok-4.7)."
 cyan "  Tip: re-run this script (or ./install.sh from a clone) anytime to update."
 cyan "  For project-local skills: the installer also writes to .grok/skills/ when run inside a git repo."

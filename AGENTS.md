@@ -4,11 +4,11 @@
 > **Code is the source of truth** for how the installer, validators, and skill files behave. These documents capture *what* and *why*. On conflict, **code wins** — fix or flag the doc.
 
 **Status:** Shipped (skill **3.3** / Grok Build CLI **1.0.48**, default model **`grok-4.7`**)
-**Last updated:** 2026-10-01
+**Last updated:** 2027-01-01
 
 ## Project Overview
 
-Drop-in Agent Skill that teaches host agents (Claude Code, Grok Build, Antigravity/AGY, Codex, and any `SKILL.md` host) how to drive the **xAI Grok Build CLI** in **headless** mode (`grok -p`), including `/imagine`, sessions, streaming JSON, and when to prefer **native host tools** instead of shelling out.
+Drop-in Agent Skill that teaches host agents (Claude Code, Grok Build, Antigravity/AGY, Codex, Vercel fx, and any `SKILL.md` host) how to drive the **xAI Grok Build CLI** in **headless** mode (`grok -p`), including `/imagine`, sessions, streaming JSON, and when to prefer **native host tools** instead of shelling out. Grok remains the CLI being driven; fx is an additional host.
 
 This repo is **not** an application. Runtime is POSIX bash + Markdown. There is no `package.json` / `pyproject.toml` / `go.mod`.
 
@@ -48,6 +48,7 @@ Canonical **product** surface (what hosts load): [`skills/grok-build/SKILL.md`](
 | `SHA256SUMS` | [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | |
 | `~/.gemini/config/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | |
 | `~/.gemini/antigravity-cli/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | |
+| `~/.fx/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | real copy; fx does not follow symlinks here |
 | `~/.codex/skills/grok-build` | [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Deprecated | **not an installer dest** |
 
 ## Instructions for AI Agents & Contributors
@@ -64,6 +65,6 @@ Canonical **product** surface (what hosts load): [`skills/grok-build/SKILL.md`](
 
 ## Current Status Summary
 
-Skill **3.3** is aligned with live **Grok Build CLI 1.0.48** (`b94d5072c95f`, alpha). Default model is **`grok-4.7`**. `--worktree` creates a git worktree. Headless quality flags from skill 2.5 remain dead. Installer has **six** destinations.
+Skill **3.3** is aligned with live **Grok Build CLI 1.0.48** (`b94d5072c95f`, alpha). Default model is **`grok-4.7`**. `--worktree` creates a git worktree. Headless quality flags from skill 2.5 remain dead. Installer has **seven** destinations.
 
-_Last updated: 2026-10-01 for the CLI 1.0.48 contract_
+_Last updated: 2027-01-01 for the fx install host_

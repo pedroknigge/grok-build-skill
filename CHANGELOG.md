@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — 2027-01-01
+
+### Vercel fx install host
+
+- `install.sh` copies the full skill directory to `~/.fx/skills/grok-build/` when `fx` is on PATH or `~/.fx` exists, or when `--fx` is passed. The destination is a real copy; fx 0.0.21 does not follow symlinks in `~/.fx/skills/`.
+- `--uninstall` removes the fx copy. Grok remains the CLI being driven; fx is an additional host.
+- Installer smoke covers first install, reinstall, real-copy (symlink replacement), explicit `--fx`, and uninstall under `FAKE_HOME`.
+- Docs now describe seven installer destinations.
+
 ## v3.3 — 2026-10-01
 
 ### Grok Build CLI 1.0.48

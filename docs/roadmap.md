@@ -11,7 +11,7 @@ This is a **tracking skill**, not a product with release trains. The work is: st
 - Skill **3.3** / CLI **1.0.48**
 - Default model **`grok-4.7`**; **`grok-4.7-build-fast`**, **`grok-4.6`**, and **`grok-4.5`** still documented
 - Dead quality flags removed from recipes
-- Six installer destinations, including both AGY global roots; Codex remains embed-only
+- Seven installer destinations, including both AGY global roots and fx `~/.fx/skills/grok-build`; Codex remains embed-only
 - Validate + FAKE_HOME smoke + optional `sync-check-cli.sh`
 
 ## Next (when CLI moves)

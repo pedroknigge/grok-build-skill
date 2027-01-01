@@ -6,7 +6,7 @@
 
 ## Problem
 
-Host coding agents (Claude Code, Grok, Antigravity/AGY, Codex, others) need a **short, accurate** way to delegate work to the `grok` CLI in headless mode. CLI flags and defaults move faster than memory. Copy-pasted recipes that mention dead flags (`--best-of-n`, `--check`, `--self-verify`) or old model names (`grok-build`) fail before any work starts.
+Host coding agents (Claude Code, Grok, Antigravity/AGY, Codex, Vercel fx, others) need a **short, accurate** way to delegate work to the `grok` CLI in headless mode. CLI flags and defaults move faster than memory. Copy-pasted recipes that mention dead flags (`--best-of-n`, `--check`, `--self-verify`) or old model names (`grok-build`) fail before any work starts.
 
 ## Users
 
