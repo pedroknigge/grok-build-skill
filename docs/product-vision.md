@@ -20,7 +20,7 @@ Once installed, the host learns the **current** headless contract: discover mode
 
 ## Outcomes
 
-- A single skill directory (`SKILL.md` + six references) installs into the agents this repo actually supports.
+- A single skill directory (`SKILL.md` + six references) installs once to `.agents/skills`, with a Claude adapter.
 - Re-install is idempotent; uninstall is clean.
 - Validators fail the tree if the contract (3.x, dead flags, fallback `grok-4.7`, or `--worktree` creating a git worktree) is taught incorrectly.
 

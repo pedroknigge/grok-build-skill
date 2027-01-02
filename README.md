@@ -27,7 +27,7 @@ Once installed, the host agent learns:
 Paste this into your coding agent:
 
 ```
-Install the grok-build skill from https://github.com/pedroknigge/grok-build-skill. Clone the repo if needed, run ./install.sh from the repo root, and confirm the skill landed in every detected host. Grok remains the CLI being driven. If Vercel fx is installed or ~/.fx exists, the installer must write a real copy (not a symlink) to ~/.fx/skills/grok-build, because fx does not follow symlinks there. You can also force that copy with ./install.sh --fx. Report the destinations that were written.
+Install the grok-build skill from https://github.com/pedroknigge/grok-build-skill. Clone the repo if needed, run ./install.sh from the repo root, and confirm the skill landed as one real copy at ~/.agents/skills/grok-build. Grok remains the CLI being driven. Claude Code should get a symlink adapter at ~/.claude/skills/grok-build pointing at that copy. Do not write ~/.fx/skills, ~/.grok/skills, or ~/.gemini skill copies: fx and those hosts read ~/.agents/skills. ./install.sh --fx is a no-op. Run ./install.sh doctor and report the destinations that were written.
 ```
 
 ### Linux
@@ -36,22 +36,10 @@ Install the grok-build skill from https://github.com/pedroknigge/grok-build-skil
 curl -fsSL https://raw.githubusercontent.com/pedroknigge/grok-build-skill/main/install.sh | bash
 ```
 
-Force the fx host copy on Linux:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/pedroknigge/grok-build-skill/main/install.sh | bash -s -- --fx
-```
-
 ### macOS
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pedroknigge/grok-build-skill/main/install.sh | bash
-```
-
-Force the fx host copy on macOS:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/pedroknigge/grok-build-skill/main/install.sh | bash -s -- --fx
 ```
 
 ### From a clone (preferred for development / checksum verify)
@@ -61,16 +49,32 @@ git clone https://github.com/pedroknigge/grok-build-skill.git
 cd grok-build-skill
 ./install.sh
 # or explicit root: GROK_BUILD_SKILL_ROOT=$PWD ./install.sh
-# force fx even if it is not detected: ./install.sh --fx
+# project scope: ./install.sh --project
 ```
 
-The installer copies the full `skills/grok-build/` directory (`SKILL.md` + `references/`) into detected agents, including both global AGY skill roots and, when `fx` is on PATH or `~/.fx` exists, a real copy at `~/.fx/skills/grok-build`. It hard-fails if any shipped reference is missing. Local tree is used only when `install.sh` is a real on-disk script whose directory contains `skills/grok-build/SKILL.md`, or when `GROK_BUILD_SKILL_ROOT` is set — `curl | bash` always uses `REPO_RAW` (not CWD).
+The installer copies the full `skills/grok-build/` directory (`SKILL.md` + `references/`) to `~/.agents/skills/grok-build`. Claude Code gets a symlink `~/.claude/skills/grok-build` → `../../.agents/skills/grok-build` when `claude` is on PATH or `~/.claude` exists. Hosts that read `.agents/skills` (including Grok Build, Antigravity, Codex skills discovery, Cursor, OpenCode, and Vercel fx) load that one copy. The installer does **not** write `~/.fx/skills`, `~/.grok/skills`, or `~/.gemini/.../skills`. `--fx` prints that fx reads `~/.agents/skills` and writes nothing under `.fx`. It hard-fails if any shipped reference is missing. Local tree is used only when `install.sh` is a real on-disk script whose directory contains `skills/grok-build/SKILL.md`, or when `GROK_BUILD_SKILL_ROOT` is set — `curl | bash` always uses `REPO_RAW` (not CWD) and also fetches `skill-place.sh`.
 
-Project-local install writes `.grok/skills/grok-build/` when the current directory has `.git` **or** `.grok/config.toml` (either trigger is enough).
+Project-local install: `./install.sh --project` writes `.agents/skills/grok-build` and, when `.claude` exists, `.claude/skills/grok-build` as a symlink adapter.
 
 **Release note:** the public one-liner and `REPO_RAW` fetches only deliver **this version (skill 3.3)** after this tree is **committed and pushed** to the branch those URLs point at. Until then, use clone + `./install.sh` from this workspace. Tag-pinned `v3.2.0` one-liners will not move until a new tag/release.
 
-**Re-running is safe** — idempotent overwrite for Claude/Grok/AGY/fx; Codex `AGENTS.md` block is replaced in place (no duplication).
+**Re-running is safe** — idempotent overwrite of the canonical copy and Claude adapter; owned legacy copies are moved to trash; Codex `AGENTS.md` block is replaced in place (no duplication).
+
+### Doctor
+
+```bash
+./install.sh doctor              # dry run; exit 0 clean, 1 findings, 2 usage error
+./install.sh doctor --json
+./install.sh doctor --fix        # move owned duplicates/legacy/broken links to trash
+./install.sh doctor --project    # scan the current project
+```
+
+`doctor` writes nothing. `--fix` **moves** (never deletes) owned leftovers into:
+
+- global: `~/.agents/.skill-trash/<YYYYmmdd-HHMMSS>/<root>/grok-build`
+- project: `<project>/.agents/.skill-trash/<YYYYmmdd-HHMMSS>/<root>/grok-build`
+
+Restore a moved copy by moving it back from that trash folder to its original path. Foreign folders (different frontmatter `name:`, or no `SKILL.md`) are listed and never touched.
 
 **Uninstall:**
 
@@ -87,32 +91,23 @@ After clone, verify published checksums:
 shasum -a 256 -c SHA256SUMS
 ```
 
-`SHA256SUMS` covers `install.sh`, `skills/grok-build/SKILL.md`, and shipped `references/*`. Prefer **clone + `./install.sh`** over piping unknown scripts when you need auditability.
+`SHA256SUMS` covers `install.sh`, `skill-place.sh`, `skills/grok-build/SKILL.md`, and shipped `references/*`. Prefer **clone + `./install.sh`** over piping unknown scripts when you need auditability.
 
 ### Manual paths
 
 ```bash
-# Claude Code — full directory
-mkdir -p ~/.claude/skills/grok-build
-cp -R skills/grok-build/* ~/.claude/skills/grok-build/
+# Canonical copy (hosts that read ~/.agents/skills)
+mkdir -p ~/.agents/skills/grok-build
+cp -R skills/grok-build/* ~/.agents/skills/grok-build/
 
-# Grok user skills
-mkdir -p ~/.grok/skills/grok-build
-cp -R skills/grok-build/* ~/.grok/skills/grok-build/
+# Claude Code adapter only
+mkdir -p ~/.claude/skills
+ln -sfn ../../.agents/skills/grok-build ~/.claude/skills/grok-build
 
-# Antigravity / AGY global skills (canonical + CLI compatibility mirror)
-mkdir -p ~/.gemini/config/skills/grok-build
-cp -R skills/grok-build/* ~/.gemini/config/skills/grok-build/
-mkdir -p ~/.gemini/antigravity-cli/skills/grok-build
-cp -R skills/grok-build/* ~/.gemini/antigravity-cli/skills/grok-build/
-
-# Project-local (when the repo has .git or .grok/config.toml)
-mkdir -p .grok/skills/grok-build
-cp -R skills/grok-build/* .grok/skills/grok-build/
-
-# Vercel fx — real copy, not a symlink (fx does not follow links in ~/.fx/skills)
-mkdir -p ~/.fx/skills/grok-build
-cp -R skills/grok-build/* ~/.fx/skills/grok-build/
+# Project scope
+mkdir -p .agents/skills/grok-build .claude/skills
+cp -R skills/grok-build/* .agents/skills/grok-build/
+ln -sfn ../../.agents/skills/grok-build .claude/skills/grok-build
 ```
 
 Codex: the installer embeds `SKILL.md` into `~/.codex/AGENTS.md` between markers (references path noted in the block). It does **not** write `~/.codex/skills/grok-build`.
@@ -152,13 +147,13 @@ This skill focuses on the logged-in headless flow. `XAI_API_KEY` is only a fallb
 
 | Agent | Loads from | Invocation |
 | --- | --- | --- |
-| Claude Code | `~/.claude/skills/grok-build/` | `/grok-build` |
-| Grok Build (user) | `~/.grok/skills/grok-build/` | `/grok-build` |
-| Grok Build (project) | `.grok/skills/grok-build/` | `/grok-build` (when `.git` or `.grok/config.toml` is present) |
-| Antigravity (`agy`) | `~/.gemini/config/skills/grok-build/` + `~/.gemini/antigravity-cli/skills/grok-build/` | `/grok-build` + semantic discovery |
-| Vercel fx | `~/.fx/skills/grok-build/` (real copy) | `$grok-build` |
+| Claude Code | `~/.claude/skills/grok-build` (symlink adapter) | `/grok-build` |
+| Grok Build (user) | `~/.agents/skills/grok-build/` | `/grok-build` |
+| Grok Build (project) | `.agents/skills/grok-build/` (`./install.sh --project`; folder must be trusted) | `/grok-build` |
+| Antigravity (`agy`) | `~/.agents/skills/grok-build/` | `/grok-build` + semantic discovery |
+| Vercel fx | `~/.agents/skills/grok-build/` | `$grok-build` |
 | Codex CLI | `~/.codex/AGENTS.md` (embedded block) | Auto-context |
-| Other `SKILL.md` hosts | agent skill dirs | varies |
+| Other `SKILL.md` hosts that read `.agents/skills` | `~/.agents/skills/grok-build/` | varies |
 
 ## License
 
@@ -185,7 +180,7 @@ When updating:
 ### Development helpers
 
 - `./scripts/validate-skill.sh` — 3.x contract (dead flags, required concepts)
-- `./scripts/install-smoke.sh` — FAKE_HOME only; idempotency + uninstall
+- `./scripts/install-smoke.sh` — FAKE_HOME only; contract v1 E2E, idempotency + uninstall
 - `./scripts/sync-check-cli.sh` — optional live CLI help comparison
 
 CI (`.github/workflows/ci.yml`) runs validate + install-smoke on push/PR.

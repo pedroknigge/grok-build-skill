@@ -14,17 +14,18 @@ Inferred from **code** (installer, scripts, skill files). Evidence column is the
 | RF-005 | Operational recipes must not pass `--best-of-n`, `--self-verify`, or `grok … --check` | `validate-skill.sh` `fail_operational_dead_flags` | grok-build-skill |
 | RF-006 | No nickname `-s` examples (`img-session`, `feat-123`, `feat-xyz`); create uses UUID | `validate-skill.sh` | grok-build-skill |
 | RF-007 | Primary model fallback is not `echo grok-build` | `validate-skill.sh` | grok-build-skill |
-| RF-008 | Installer copies full skill dir to Claude, Grok user, project-local, both AGY global roots, and fx `~/.fx/skills/grok-build` as a real copy; embeds SKILL into Codex `AGENTS.md` | `install.sh` | [installer](./features/installer/README.md) |
-| RF-009 | Project-local dest when `.git` **or** `.grok/config.toml` | `install.sh` | installer |
+| RF-008 | Installer writes one real copy to `~/.agents/skills/grok-build`, a Claude adapter when needed, and embeds SKILL into Codex `AGENTS.md` | `install.sh` · `skill-place.sh` | [installer](./features/installer/README.md) |
+| RF-009 | Project-local dest is `.agents/skills/grok-build` via `--project` | `install.sh` | installer |
 | RF-010 | `curl \| bash` must not treat CWD as skill root; `GROK_BUILD_SKILL_ROOT` / on-disk script only | `install.sh` `resolve_skill_root` | installer |
 | RF-011 | Missing or empty shipped reference after install is a hard fail | `install.sh` `require_references` | installer |
-| RF-012 | Re-install is idempotent (Codex BEGIN/END count stays 1); uninstall removes all seven dest | `scripts/install-smoke.sh` | installer |
+| RF-012 | Re-install is idempotent (Codex BEGIN/END count stays 1); uninstall removes canonical, adapter, and owned legacy copies | `scripts/install-smoke.sh` | installer |
 | RF-013 | Smoke test never writes the real `$HOME` | `scripts/install-smoke.sh` `FAKE_HOME` | [validation-ci](./features/validation-ci/README.md) |
-| RF-014 | `SHA256SUMS` covers `install.sh`, `SKILL.md`, and the six references | `SHA256SUMS`; CI step | installer |
+| RF-014 | `SHA256SUMS` covers `install.sh`, `skill-place.sh`, `SKILL.md`, and the six references | `SHA256SUMS`; CI step | installer |
 | RF-015 | CI runs validate, checksum verify, smoke, optional live sync | `.github/workflows/ci.yml` | validation-ci |
 | RF-016 | Optional live sync exits 0 if `grok` is absent; fails if dead flags reappear in `--help` or required live flags disappear | `scripts/sync-check-cli.sh` | validation-ci |
-| RF-017 | AGY installs as direct children of `~/.gemini/config/skills` and `~/.gemini/antigravity-cli/skills`; never `~/.agy/skills` | `install.sh`; `scripts/install-smoke.sh` | installer |
-| RF-018 | fx installs a real copy (not a symlink) at `~/.fx/skills/grok-build` when `fx` is on PATH or `~/.fx` exists, or via `--fx`; uninstall removes it | `install.sh`; `scripts/install-smoke.sh` | installer |
+| RF-017 | AGY loads the canonical `.agents/skills` copy; installer never writes `~/.gemini/.../skills` or `~/.agy/skills` | `install.sh`; `scripts/install-smoke.sh` | installer |
+| RF-018 | fx loads `~/.agents/skills/grok-build`; installer never writes `~/.fx/skills`; `--fx` is a no-op | `install.sh`; `scripts/install-smoke.sh` | installer |
+| RF-019 | `doctor` lists duplicates; `doctor --fix` moves owned leftovers to `.agents/.skill-trash/` | `install.sh doctor`; smoke E2E | installer |
 
 ## NFR
 

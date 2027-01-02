@@ -30,9 +30,10 @@ Fail the tree when the skill teaches a dead CLI contract, the installer regresse
 
 - [x] Validate requires version 3.x, required concepts, six refs, dead-flag ban, UUID sessions
 - [x] Smoke uses `FAKE_HOME` + `GROK_BUILD_SKILL_ROOT`; never original `$HOME`
-- [x] Smoke asserts full refs on Claude/Grok/project/both AGY roots/fx and Codex contract strings
-- [x] Smoke asserts AGY uninstall and that `.agy/skills` is never created
-- [x] Smoke asserts the fx dest is a real copy (not a symlink) and that `--fx` works without auto-detection
+- [x] Smoke asserts one canonical `.agents/skills` copy, Claude adapter, no other host copies, and Codex contract strings
+- [x] Smoke asserts uninstall and that `.agy/skills` is never created
+- [x] Smoke asserts `--fx` is a no-op and nothing is written under `.fx/skills`
+- [x] Smoke runs contract E2E: clean install, legacy upgrade, doctor, broken link, identical reinstall, project scope
 - [x] `sync-check-cli.sh` skips (exit 0) when `grok` is missing
 - [x] CI: validate, `shasum -a 256 -c SHA256SUMS`, smoke, optional sync
 

@@ -4,7 +4,7 @@
 > **Code is the source of truth** for how the installer, validators, and skill files behave. These documents capture *what* and *why*. On conflict, **code wins** — fix or flag the doc.
 
 **Status:** Shipped (skill **3.3** / Grok Build CLI **1.0.48**, default model **`grok-4.7`**)
-**Last updated:** 2027-01-01
+**Last updated:** 2027-01-02
 
 ## Project Overview
 
@@ -41,14 +41,17 @@ Canonical **product** surface (what hosts load): [`skills/grok-build/SKILL.md`](
 | `skills/grok-build/SKILL.md` | [SKILL.md](./skills/grok-build/SKILL.md) | [grok-build-skill](./docs/features/grok-build-skill/README.md) | Real | |
 | `skills/grok-build/references/*` | [flags-1.0.md](./skills/grok-build/references/flags-1.0.md) (tables) | [grok-build-skill](./docs/features/grok-build-skill/README.md) | Real | |
 | `install.sh` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | |
+| `skill-place.sh` | [ADR-0005](./docs/decisions/0005-skill-install-contract-v1.md) | [installer](./docs/features/installer/README.md) | Real | vendored contract v1 module |
 | `scripts/validate-skill.sh` | [validation-ci](./docs/features/validation-ci/README.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | |
 | `scripts/install-smoke.sh` | [validation-ci](./docs/features/validation-ci/README.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | |
 | `scripts/sync-check-cli.sh` | [validation-ci](./docs/features/validation-ci/README.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | |
 | `.github/workflows/ci.yml` | [validation-ci](./docs/features/validation-ci/README.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | |
 | `SHA256SUMS` | [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | |
-| `~/.gemini/config/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | |
-| `~/.gemini/antigravity-cli/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | |
-| `~/.fx/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | real copy; fx does not follow symlinks here |
+| `~/.agents/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | canonical copy |
+| `~/.claude/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | Claude adapter symlink |
+| `~/.gemini/config/skills/grok-build` | [ADR-0005](./docs/decisions/0005-skill-install-contract-v1.md) | [installer](./docs/features/installer/README.md) | Deprecated | legacy; cleaned on upgrade |
+| `~/.gemini/antigravity-cli/skills/grok-build` | [ADR-0005](./docs/decisions/0005-skill-install-contract-v1.md) | [installer](./docs/features/installer/README.md) | Deprecated | legacy; cleaned on upgrade |
+| `~/.fx/skills/grok-build` | [ADR-0005](./docs/decisions/0005-skill-install-contract-v1.md) | [installer](./docs/features/installer/README.md) | Deprecated | **never written**; fx reads `.agents/skills` |
 | `~/.codex/skills/grok-build` | [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Deprecated | **not an installer dest** |
 
 ## Instructions for AI Agents & Contributors
@@ -58,13 +61,13 @@ Canonical **product** surface (what hosts load): [`skills/grok-build/SKILL.md`](
 - Keep `SKILL.md` slim (≤220 lines). Flag tables live in `references/flags-1.0.md`.
 - Do **not** teach `--best-of-n`, `--check`, or `--self-verify` as live `-p` flags (`--check` is only `grok update --check`).
 - Model fallback string is **`grok-4.7`**. Keep **`grok-4.7-build-fast`**, **`grok-4.6`**, and **`grok-4.5`** as still available. Never `echo grok-build`. Do not invent an effort tier for `grok-4.7`.
-- After changing hashed files (`install.sh`, `SKILL.md`, `references/*`), regenerate `SHA256SUMS`.
+- After changing hashed files (`install.sh`, `skill-place.sh`, `SKILL.md`, `references/*`), regenerate `SHA256SUMS`.
 - After work that changes architecture, destinations, or the skill contract, update this hub, coverage rows, and the claims matrix.
 - Prefer ADRs for locked trade-offs. Do not delete durable decisions; mark Superseded.
 - Do not auto-commit or `git add .` (`.orderfield/` and `.grok/` are gitignored).
 
 ## Current Status Summary
 
-Skill **3.3** is aligned with live **Grok Build CLI 1.0.48** (`b94d5072c95f`, alpha). Default model is **`grok-4.7`**. `--worktree` creates a git worktree. Headless quality flags from skill 2.5 remain dead. Installer has **seven** destinations.
+Skill **3.3** is aligned with live **Grok Build CLI 1.0.48** (`b94d5072c95f`, alpha). Default model is **`grok-4.7`**. `--worktree` creates a git worktree. Headless quality flags from skill 2.5 remain dead. Installer follows skill install contract v1: canonical `~/.agents/skills/grok-build`, Claude adapter, Codex `AGENTS.md` block.
 
-_Last updated: 2027-01-01 for the fx install host_
+_Last updated: 2027-01-02 for skill install contract v1_

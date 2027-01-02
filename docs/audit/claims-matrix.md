@@ -67,13 +67,13 @@
 | C-011 | `--restore-code` requires `--resume`; remote needs `--worktree` | SKILL.md | `grok --help` restore-code text | `skills/grok-build/SKILL.md` | | | critical | OK | keep |
 | C-012 | Permission modes: default, acceptEdits, auto, dontAsk, bypassPermissions, plan | flags-1.0.md | `grok --help` | `skills/grok-build/references/flags-1.0.md` | | | normal | OK | keep |
 | C-013 | `grok login --device-auth` alias `--device-code` | SKILL.md | `grok login --help` | `skills/grok-build/SKILL.md` | | | normal | OK | keep |
-| C-014 | Installer has seven destinations, including two AGY roots and fx `~/.fx/skills/grok-build`; not `~/.codex/skills/grok-build` | PUBLISH.md, install.sh | AGY loop plus fx real copy plus existing four surfaces; no codex/skills path | `install.sh` | `agy_dests` / `fx_dest` | | critical | OK | keep |
-| C-015 | Project-local dest when `.git` or `.grok/config.toml` | install.sh | condition at project-local block | `install.sh` | | | normal | OK | keep (README patched) |
+| C-014 | Installer writes canonical `~/.agents/skills/grok-build` plus Claude adapter; not `~/.codex/skills/grok-build` or `~/.fx/skills` | PUBLISH.md, install.sh | `skill-place.sh` install + smoke E2E | `install.sh` | `skill_place_install` | | critical | OK | keep |
+| C-015 | Project-local dest is `.agents/skills/grok-build` via `--project` | install.sh | `--project` | `install.sh` | | | normal | OK | keep |
 | C-016 | `curl \| bash` uses `REPO_RAW`, not CWD as skill root | README, install.sh | `resolve_skill_root` | `install.sh` | `resolve_skill_root` | | critical | OK | keep |
 | C-017 | Hard-fail if shipped reference missing/empty | README, install.sh | `require_references` | `install.sh` | `require_references` | | critical | OK | keep |
 | C-018 | Codex block BEGIN/END; idempotent replace | README, install.sh | `strip_block` + markers; smoke asserts count=1 | `install.sh` | `BEGIN_MARKER` | | critical | OK | keep |
 | C-019 | Smoke always uses FAKE_HOME | README, install-smoke.sh | `export HOME="$FAKE_HOME"` | `scripts/install-smoke.sh` | `FAKE_HOME` | | critical | OK | keep |
-| C-020 | `SHA256SUMS` covers install.sh + SKILL.md + six refs only | PUBLISH.md | file contents; `shasum -c` OK | `SHA256SUMS` | | | critical | OK | keep |
+| C-020 | `SHA256SUMS` covers install.sh + skill-place.sh + SKILL.md + six refs | PUBLISH.md | file contents; `shasum -c` OK | `SHA256SUMS` | | | critical | OK | keep |
 | C-021 | CI runs validate, checksum, smoke, optional sync | README | `.github/workflows/ci.yml` | `.github/workflows/ci.yml` | | | normal | OK | keep |
 | C-022 | `sync-check-cli.sh` skips if grok missing | README | early `exit 0` | `scripts/sync-check-cli.sh` | | | normal | OK | keep |
 | C-023 | Validator requires fallback `grok-4.7` plus `grok-4.7-build-fast`, `grok-4.6`, and `grok-4.5` | CHANGELOG, validate-skill.sh | `REQUIRED_CONCEPTS` | `scripts/validate-skill.sh` | | | normal | OK | keep |
@@ -92,7 +92,7 @@
 | C-038 | `grok agent` modes are `stdio`, `headless`, `serve`, and `leader` | flags-1.0.md, SKILL.md | `grok agent --help` | `skills/grok-build/references/flags-1.0.md` | | | normal | OK | keep |
 | C-039 | `share` and `workspace` still answer `grok <cmd> --help` and stay off the recipe list | flags-1.0.md | both commands print help; default `grok --help` omits them | `skills/grok-build/references/flags-1.0.md` | | | normal | OK | keep |
 | C-035 | `--tools` / `--max-turns` / `--agents` are headless-only (user-guide); default `--help` omits that label | flags-1.0.md | user-guide 14-headless-mode.md; flags table notes help omission | `skills/grok-build/references/flags-1.0.md` | | | normal | OK | keep |
-| C-036 | AGY uses `~/.gemini/config/skills/grok-build` and `~/.gemini/antigravity-cli/skills/grok-build`; never `~/.agy/skills` | README, PUBLISH, ADR-0003 | installer destinations + FAKE_HOME smoke assertions | `install.sh` | `agy_dests` | | critical | OK | keep |
+| C-036 | AGY/fx/Grok load `~/.agents/skills/grok-build`; installer never writes those legacy host folders or `~/.agy/skills` | README, PUBLISH, ADR-0005 | smoke assertions | `skill-place.sh` | `skill_place_roots` | | critical | OK | keep |
 
 ### Living-claims columns
 

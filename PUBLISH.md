@@ -22,7 +22,7 @@ Do **not** publish until validate + install-smoke pass. Do **not** run `./instal
 2. Keep SKILL.md slim (≤220 lines); new tables go in `references/flags-1.0.md`.
 3. Bump frontmatter `version` (stay 3.x) and `last-updated`.
 4. Update `CHANGELOG.md`, `README.md`, and installer banners in the same change.
-5. Keep both AGY destinations documented and tested: `~/.gemini/config/skills/grok-build` and `~/.gemini/antigravity-cli/skills/grok-build`; never `~/.agy/skills`. Keep the fx destination as a real copy at `~/.fx/skills/grok-build` (never a symlink).
+5. Keep the canonical destination `~/.agents/skills/grok-build` and the Claude adapter. Never write `~/.fx/skills`, `~/.grok/skills`, or `~/.gemini/.../skills`. Never `~/.agy/skills`.
 6. Model fallback: **`grok-4.7`**. Keep **`grok-4.7-build-fast`**, **`grok-4.6`**, and **`grok-4.5`** mentions (still available) so validators pass.
 7. Do not teach `--best-of-n`, `--check`, or `--self-verify` as live `-p` flags.
 
@@ -32,10 +32,10 @@ Regenerate after any change to hashed files (`install.sh`, `SKILL.md`, `referenc
 
 ```bash
 # from repo root
-shasum -a 256 install.sh skills/grok-build/SKILL.md skills/grok-build/references/*.md > SHA256SUMS
+shasum -a 256 install.sh skill-place.sh skills/grok-build/SKILL.md skills/grok-build/references/*.md > SHA256SUMS
 ```
 
-`SHA256SUMS` does not cover README, CHANGELOG, PUBLISH, scripts, CI, or LICENSE — still commit those when they change.
+`SHA256SUMS` does not cover README, CHANGELOG, PUBLISH, scripts, CI, or LICENSE — still commit those when they change. It does cover `skill-place.sh`.
 
 Prefer **clone + checksum** over piping unknown scripts:
 
@@ -56,7 +56,7 @@ Stage **explicit paths only**. Do **not** `git add .` (that can leak `.orderfiel
 git add \
   skills/grok-build/SKILL.md \
   skills/grok-build/references/*.md \
-  README.md CHANGELOG.md PUBLISH.md AGENTS.md install.sh \
+  README.md CHANGELOG.md PUBLISH.md AGENTS.md install.sh skill-place.sh \
   scripts/validate-skill.sh scripts/install-smoke.sh scripts/sync-check-cli.sh \
   SHA256SUMS .gitignore \
   docs/
@@ -69,7 +69,7 @@ git push origin main
 Paste this into your coding agent:
 
 ```
-Install the grok-build skill from https://github.com/pedroknigge/grok-build-skill. Clone the repo if needed, run ./install.sh from the repo root, and confirm the skill landed in every detected host. Grok remains the CLI being driven. If Vercel fx is installed or ~/.fx exists, the installer must write a real copy (not a symlink) to ~/.fx/skills/grok-build. You can also force that copy with ./install.sh --fx. Report the destinations that were written.
+Install the grok-build skill from https://github.com/pedroknigge/grok-build-skill. Clone the repo if needed, run ./install.sh from the repo root, and confirm the skill landed as one real copy at ~/.agents/skills/grok-build. Grok remains the CLI being driven. Claude Code should get a symlink adapter at ~/.claude/skills/grok-build pointing at that copy. Do not write ~/.fx/skills, ~/.grok/skills, or ~/.gemini skill copies: fx and those hosts read ~/.agents/skills. ./install.sh --fx is a no-op. Run ./install.sh doctor and report the destinations that were written.
 ```
 
 ### Linux
@@ -106,27 +106,24 @@ Keep the README public one-liner on `main`, not the tag.
 
 ## After origin is updated
 
-Run `./install.sh` from this clone (local tree, not curl|bash) so Claude, Grok user skills, both AGY global roots, project-local `.grok/skills`, Vercel fx (`~/.fx/skills/grok-build` when `fx` is on PATH or `~/.fx` exists, or via `--fx`), and Codex `AGENTS.md` refresh. The installer has **seven** destinations; it does **not** replace `~/.codex/skills/grok-build` and never creates `~/.agy/skills`. The fx destination is a real directory copy, not a symlink.
+Run `./install.sh` from this clone (local tree, not curl|bash) so the canonical copy at `~/.agents/skills/grok-build`, the Claude adapter, and Codex `AGENTS.md` refresh. Legacy copies are moved to `~/.agents/.skill-trash/`. The installer does **not** write `~/.codex/skills/grok-build`, `~/.fx/skills/grok-build`, or `~/.agy/skills`.
 
-Verify the AGY and fx copies after that install:
+Verify after that install:
 
 ```bash
-test -f ~/.gemini/config/skills/grok-build/SKILL.md
-test -f ~/.gemini/antigravity-cli/skills/grok-build/SKILL.md
-diff -qr skills/grok-build ~/.gemini/config/skills/grok-build
-diff -qr skills/grok-build ~/.gemini/antigravity-cli/skills/grok-build
+test -f ~/.agents/skills/grok-build/SKILL.md
+test ! -L ~/.agents/skills/grok-build
+diff -qr skills/grok-build ~/.agents/skills/grok-build
+test -L ~/.claude/skills/grok-build
+test ! -e ~/.fx/skills/grok-build
+test ! -e ~/.grok/skills/grok-build
 test ! -e ~/.agy/skills/grok-build
-# fx dest is written when fx is on PATH or ~/.fx exists
-if command -v fx >/dev/null 2>&1 || [[ -d ~/.fx ]]; then
-  test -f ~/.fx/skills/grok-build/SKILL.md
-  test ! -L ~/.fx/skills/grok-build
-  diff -qr skills/grok-build ~/.fx/skills/grok-build
-fi
+./install.sh doctor
 ```
 
 ## Discoverability
 
-- Grok skills are auto-discovered from `~/.grok/skills/`, project `.grok/skills/`, and additional paths in `~/.grok/config.toml`; Claude reads `~/.claude/skills/`.
-- AGY discovers global skills from `~/.gemini/config/skills/`; `~/.gemini/antigravity-cli/skills/` is the CLI compatibility mirror. Both provide `/grok-build` and semantic discovery.
-- Vercel fx discovers user skills from `~/.fx/skills/` and `~/.agents/skills/`. Invoke with `$grok-build`. fx 0.0.21 does not load `~/.claude/skills`, `~/.codex/skills`, or `~/.grok/skills`.
+- Canonical discovery is `~/.agents/skills/` (project: `.agents/skills/`). Claude reads the adapter at `~/.claude/skills/`.
+- Grok Build also reads `~/.agents/skills/` globally. A trusted project lists `.agents/skills/` (`grok --trust inspect`).
+- Vercel fx discovers user skills from `~/.fx/skills/` and `~/.agents/skills/`. This installer writes only the `.agents/skills` copy. Invoke with `$grok-build`.
 - Re-running the installer (or `grok inspect`) will pick up updates quickly.

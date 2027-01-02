@@ -1,6 +1,6 @@
 # ADR-0004: Vercel fx as an install host
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0005](./0005-skill-install-contract-v1.md)
 **Date:** 2027-01-01
 **Tags:** architecture, distribution, fx
 
@@ -29,3 +29,4 @@ The existing six destinations remain unchanged, so the installer now has seven d
 - Feature: [../features/installer/README.md](../features/installer/README.md)
 - Publish: [../../PUBLISH.md](../../PUBLISH.md)
 - fx skills: https://fx.sh/docs/capabilities/skills
+- Superseding decision: [ADR-0005](./0005-skill-install-contract-v1.md)
