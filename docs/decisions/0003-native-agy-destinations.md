@@ -1,6 +1,6 @@
 # ADR-0003: Native AGY global skill destinations
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-0005](./0005-skill-install-contract-v1.md)
 **Date:** 2026-08-30
 **Tags:** architecture, distribution, agy
 
@@ -31,3 +31,4 @@ The existing four destinations remain unchanged, so the installer now has six de
 - Architecture: [../architecture.md](../architecture.md)
 - Feature: [../features/installer/README.md](../features/installer/README.md)
 - Publish: [../../PUBLISH.md](../../PUBLISH.md)
+- Superseding decision: [ADR-0005](./0005-skill-install-contract-v1.md)

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2027-01-02
+
+### Skill install contract v1
+
+- `install.sh` writes one real copy to `~/.agents/skills/grok-build` (project: `--project` → `.agents/skills/grok-build`).
+- Claude Code gets a symlink adapter. `--fx` is a no-op: fx reads `.agents/skills`.
+- Legacy copies (`~/.claude/skills`, `~/.grok/skills`, AGY `.gemini` roots, `~/.fx/skills`, project `.grok/skills`) are moved to `.agents/.skill-trash/` on install/upgrade.
+- Added vendored `skill-place.sh` and `./install.sh doctor [--fix] [--json]`.
+- Smoke tests cover the contract E2E on a temp HOME.
+
 ## Unreleased — 2027-01-01
 
 ### Vercel fx install host

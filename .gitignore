@@ -4,3 +4,4 @@ node_modules/
 .env
 .grok/
 .orderfield/
+.agents/.skill-trash/
