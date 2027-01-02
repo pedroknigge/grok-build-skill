@@ -121,6 +121,18 @@ test ! -e ~/.agy/skills/grok-build
 ./install.sh doctor
 ```
 
+## Website
+
+The public landing page lives in `site/` and is published to GitHub Pages at [https://pedroknigge.github.io/grok-build-skill/](https://pedroknigge.github.io/grok-build-skill/). After `site/` or `tests/test_site.py` changes, run:
+
+```bash
+python3 -m unittest tests.test_site
+```
+
+`.github/workflows/pages.yml` runs that check on pull requests and deploys from `main` after validation. Enable Pages once in Settings → Pages → Source: GitHub Actions. Do not treat `site/` as part of the installed skill; `install.sh` copies only `skills/grok-build/`.
+
+If this repository is later connected to a Vercel project, Vercel can optionally run the same site-check command as its `buildCommand`, with `site` as the output directory. GitHub Pages remains the documented host. Do not switch hosting or remove the Pages workflow for that optional check.
+
 ## Discoverability
 
 - Canonical discovery is `~/.agents/skills/` (project: `.agents/skills/`). Claude reads the adapter at `~/.claude/skills/`.

@@ -1,0 +1,39 @@
+# grok-build skill
+
+> grok-build skill is a drop-in Agent Skill for Claude Code, Grok Build, Antigravity, Codex, Vercel fx, and any host that reads SKILL.md files. It teaches those agents how to drive the xAI Grok Build CLI from the terminal in headless mode, including image and video generation, coding tasks, sessions, and when to prefer native Grok tools instead of shelling out.
+
+Canonical URL: https://pedroknigge.github.io/grok-build-skill/
+Version: 3.3 (2026-10-01). Unreleased installer notes: 2027-01-01 and 2027-01-02. Latest GitHub Release: v3.2.0. License: MIT. Supported agents: Claude Code, Grok Build, Antigravity (agy), Vercel fx, Codex CLI, and other SKILL.md hosts that read `.agents/skills`. Platforms documented for install: Linux and macOS. Requires Grok Build CLI 1.0.48 and `grok login`. This is Pedro Knigge’s skill for driving the xAI Grok Build CLI. It is not an official xAI product.
+
+### Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pedroknigge/grok-build-skill/main/install.sh | bash
+```
+
+The installer writes one real copy to `~/.agents/skills/grok-build`. Claude Code gets a symlink adapter. Codex gets an embedded block in `~/.codex/AGENTS.md`. The curl one-liner tracks `main`, not the latest tag.
+
+### When to use it
+
+Use the `grok` CLI when you want to delegate work to a separate Grok agent: `/imagine`, `/imagine-video`, coding or repo Q&A, JSON output, UUID sessions, or `--worktree`. Invoke `/grok-build` on Claude Code, Grok Build, and Antigravity, or `$grok-build` on Vercel fx.
+
+### When not to use it, and how it differs
+
+Prefer native Grok tools when the host already covers the request: `image_gen`, `image_edit`, `image_to_video`, `reference_to_video`, native subagents, plan mode, `search_tool` then `use_tool`, and background shell plus monitor primitives. Do not use the CLI for simple edits, local terminal work, host web search, or host image tools. CLI 1.0 errors on `--best-of-n`, `--check`, and `--self-verify`. The skill does not replace Grok Build or wrap the TUI.
+
+### FAQ
+
+- What is grok-build skill? grok-build skill is a drop-in Agent Skill for Claude Code, Grok Build, Antigravity, Codex, Vercel fx, and any host that reads SKILL.md files. It teaches those agents how to drive the xAI Grok Build CLI from the terminal in headless mode, including image and video generation, coding tasks, sessions, and when to prefer native Grok tools instead of shelling out.
+- Which agents can use it? Claude Code, Grok Build, Antigravity (agy), Vercel fx, Codex CLI, and other SKILL.md hosts that read .agents/skills. Claude Code loads a symlink adapter at ~/.claude/skills/grok-build. Codex receives an embedded block in ~/.codex/AGENTS.md. Invocation is /grok-build on Claude Code, Grok Build, and Antigravity, and $grok-build on Vercel fx.
+- What are the prerequisites? Grok Build CLI 1.0.48 on PATH (grok --version) and a logged-in session via grok login, grok login --device-auth, or grok login --oauth. Install the CLI with curl -fsSL https://x.ai/cli/install.sh | bash. This skill focuses on the logged-in headless flow. XAI_API_KEY is only a fallback when no session token is active.
+- When should an agent use native Grok tools instead of the CLI? Prefer native tools when the host is a capable Grok: image_gen, image_edit, image_to_video, and reference_to_video for images and video; native subagents, todo_write, and plan mode for parallel work; search_tool then use_tool for MCP; and background shell plus monitor primitives for long operations. Still use grok -p when you want a separate model or context, auditable CLI output from Claude, Codex, AGY, or scripts, multi-turn UUID sessions, or features easiest as a full Grok prompt. Do not use the CLI when native host tools already cover the request.
+- Can it generate images and videos? Yes, through the CLI when needed: grok -p "/imagine ..." --always-approve and /imagine-video. Prefer native host image tools when they are available.
+- How do I remove duplicate installs? Run ./install.sh doctor to list leftovers, then ./install.sh doctor --fix to move owned duplicates and legacy copies to trash. doctor writes nothing. --fix moves files; it never deletes them. Restore a moved copy from ~/.agents/.skill-trash/. Foreign folders are listed and never touched.
+- Which version is current on main versus the latest GitHub Release? Skill 3.3 on main targets Grok Build CLI 1.0.48 and is dated 2026-10-01 in CHANGELOG.md, with unreleased installer updates dated 2027-01-01 and 2027-01-02. The latest GitHub Release is v3.2.0. The public curl one-liner tracks main, not the latest tag.
+
+### Docs
+
+- [README](https://github.com/pedroknigge/grok-build-skill#readme)
+- [Full context](https://pedroknigge.github.io/grok-build-skill/llms-full.txt)
+- [Source](https://github.com/pedroknigge/grok-build-skill)
+- [Releases](https://github.com/pedroknigge/grok-build-skill/releases)

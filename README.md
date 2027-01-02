@@ -1,5 +1,7 @@
 # grok-build skill
 
+Website: [https://pedroknigge.github.io/grok-build-skill/](https://pedroknigge.github.io/grok-build-skill/)
+
 A drop-in **skill** that teaches Claude Code, Grok Build, Antigravity (`agy`), Codex, Vercel fx, or any agent that reads `SKILL.md` files how to drive the [xAI Grok Build CLI](https://docs.x.ai/build/overview) from the terminal in **headless mode** — including `/imagine`, `/imagine-video`, multi-turn sessions, ACP, **and when to prefer native Grok tools** instead of shelling out. Grok remains the CLI being driven; fx is an additional host.
 
 **Skill 3.3** targets **Grok Build CLI 1.0.48** (verified against live `grok 1.0.48 (b94d5072c95f) [alpha]`). Default model **`grok-4.7`**. Still available: **`grok-4.7-build-fast`**, **`grok-4.6`**, **`grok-4.5`**.
