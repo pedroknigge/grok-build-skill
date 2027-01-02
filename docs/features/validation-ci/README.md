@@ -36,6 +36,7 @@ Fail the tree when the skill teaches a dead CLI contract, the installer regresse
 - [x] Smoke runs contract E2E: clean install, legacy upgrade, doctor, broken link, identical reinstall, project scope
 - [x] `sync-check-cli.sh` skips (exit 0) when `grok` is missing
 - [x] CI: validate, `shasum -a 256 -c SHA256SUMS`, smoke, optional sync
+- [x] `python3 -m unittest tests.test_site` checks the static `site/` metadata, JSON-LD, sitemap, robots, llms files, and local links
 
 ## Public surface
 
@@ -44,7 +45,9 @@ Fail the tree when the skill teaches a dead CLI contract, the installer regresse
 | CLI | `./scripts/validate-skill.sh [path-to-SKILL.md]` | Default in-tree SKILL |
 | CLI | `./scripts/install-smoke.sh` | Temp dir |
 | CLI | `./scripts/sync-check-cli.sh` | Optional |
+| CLI | `python3 -m unittest tests.test_site` | Static `site/` checks |
 | CI | `.github/workflows/ci.yml` | push + pull_request |
+| CI | `.github/workflows/pages.yml` | Validate `site/` on PR; deploy from `main` |
 
 ## How it works
 

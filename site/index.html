@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>grok-build skill — Run Grok Build CLI headless from AI agents</title>
+  <meta name="description" content="Drop-in Agent Skill for Claude Code, Codex, and other hosts that drive the xAI Grok Build CLI headless, including /imagine and coding tasks.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://pedroknigge.github.io/grok-build-skill/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+  <link rel="sitemap" type="application/xml" href="https://pedroknigge.github.io/grok-build-skill/sitemap.xml">
+  <link rel="stylesheet" href="assets/styles.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="grok-build skill">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://pedroknigge.github.io/grok-build-skill/">
+  <meta property="og:title" content="grok-build skill — Run Grok Build CLI headless from AI agents">
+  <meta property="og:description" content="Drop-in Agent Skill for Claude Code, Codex, and other hosts that drive the xAI Grok Build CLI headless, including /imagine and coding tasks.">
+  <meta property="og:image" content="https://pedroknigge.github.io/grok-build-skill/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="grok-build skill: Run Grok Build CLI headless from AI agents">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="grok-build skill — Run Grok Build CLI headless from AI agents">
+  <meta name="twitter:description" content="Drop-in Agent Skill for Claude Code, Codex, and other hosts that drive the xAI Grok Build CLI headless, including /imagine and coding tasks.">
+  <meta name="twitter:image" content="https://pedroknigge.github.io/grok-build-skill/assets/og.png">
+  <meta name="twitter:image:alt" content="grok-build skill: Run Grok Build CLI headless from AI agents">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://pedroknigge.github.io/grok-build-skill/#website",
+        "url": "https://pedroknigge.github.io/grok-build-skill/",
+        "name": "grok-build skill",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://pedroknigge.github.io/grok-build-skill/#webpage",
+        "url": "https://pedroknigge.github.io/grok-build-skill/",
+        "name": "grok-build skill — Run Grok Build CLI headless from AI agents",
+        "isPartOf": {"@id": "https://pedroknigge.github.io/grok-build-skill/#website"},
+        "about": {"@id": "https://pedroknigge.github.io/grok-build-skill/#software"},
+        "inLanguage": "en",
+        "dateModified": "2027-01-02"
+      },
+      {
+        "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+        "@id": "https://pedroknigge.github.io/grok-build-skill/#software",
+        "name": "grok-build skill",
+        "description": "Drop-in Agent Skill that teaches Claude Code, Grok Build, Antigravity, Codex, Vercel fx, and other SKILL.md hosts how to drive the xAI Grok Build CLI in headless mode.",
+        "url": "https://pedroknigge.github.io/grok-build-skill/",
+        "image": "https://pedroknigge.github.io/grok-build-skill/assets/og.png",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS",
+        "softwareVersion": "3.3",
+        "codeRepository": "https://github.com/pedroknigge/grok-build-skill",
+        "license": "https://opensource.org/license/mit",
+        "isAccessibleForFree": true,
+        "author": {"@type": "Person", "name": "Pedro Knigge", "url": "https://github.com/pedroknigge"},
+        "sameAs": ["https://github.com/pedroknigge/grok-build-skill"],
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://pedroknigge.github.io/grok-build-skill/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is grok-build skill?",
+            "acceptedAnswer": {"@type": "Answer", "text": "grok-build skill is a drop-in Agent Skill for Claude Code, Grok Build, Antigravity, Codex, Vercel fx, and any host that reads SKILL.md files. It teaches those agents how to drive the xAI Grok Build CLI from the terminal in headless mode, including image and video generation, coding tasks, sessions, and when to prefer native Grok tools instead of shelling out."}
+          },
+          {
+            "@type": "Question",
+            "name": "Which agents can use it?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Claude Code, Grok Build, Antigravity (agy), Vercel fx, Codex CLI, and other SKILL.md hosts that read .agents/skills. Claude Code loads a symlink adapter at ~/.claude/skills/grok-build. Codex receives an embedded block in ~/.codex/AGENTS.md. Invocation is /grok-build on Claude Code, Grok Build, and Antigravity, and $grok-build on Vercel fx."}
+          },
+          {
+            "@type": "Question",
+            "name": "What are the prerequisites?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Grok Build CLI 1.0.48 on PATH (grok --version) and a logged-in session via grok login, grok login --device-auth, or grok login --oauth. Install the CLI with curl -fsSL https://x.ai/cli/install.sh | bash. This skill focuses on the logged-in headless flow. XAI_API_KEY is only a fallback when no session token is active."}
+          },
+          {
+            "@type": "Question",
+            "name": "When should an agent use native Grok tools instead of the CLI?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Prefer native tools when the host is a capable Grok: image_gen, image_edit, image_to_video, and reference_to_video for images and video; native subagents, todo_write, and plan mode for parallel work; search_tool then use_tool for MCP; and background shell plus monitor primitives for long operations. Still use grok -p when you want a separate model or context, auditable CLI output from Claude, Codex, AGY, or scripts, multi-turn UUID sessions, or features easiest as a full Grok prompt. Do not use the CLI when native host tools already cover the request."}
+          },
+          {
+            "@type": "Question",
+            "name": "Can it generate images and videos?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Yes, through the CLI when needed: grok -p \"/imagine ...\" --always-approve and /imagine-video. Prefer native host image tools when they are available."}
+          },
+          {
+            "@type": "Question",
+            "name": "How do I remove duplicate installs?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Run ./install.sh doctor to list leftovers, then ./install.sh doctor --fix to move owned duplicates and legacy copies to trash. doctor writes nothing. --fix moves files; it never deletes them. Restore a moved copy from ~/.agents/.skill-trash/. Foreign folders are listed and never touched."}
+          },
+          {
+            "@type": "Question",
+            "name": "Which version is current on main versus the latest GitHub Release?",
+            "acceptedAnswer": {"@type": "Answer", "text": "Skill 3.3 on main targets Grok Build CLI 1.0.48 and is dated 2026-10-01 in CHANGELOG.md, with unreleased installer updates dated 2027-01-01 and 2027-01-02. The latest GitHub Release is v3.2.0. The public curl one-liner tracks main, not the latest tag."}
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">grok-build skill</a>
+      <nav class="nav" aria-label="Page">
+        <a href="#what">What it is</a>
+        <a href="#how">How it works</a>
+        <a href="#install">Install</a>
+        <a href="#when">When to use</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/pedroknigge/grok-build-skill">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap">
+      <section class="hero" id="hero">
+        <p class="kicker">Agent Skill · not an official xAI product</p>
+        <h1>grok-build skill — Run Grok Build CLI headless from AI agents</h1>
+        <p class="lede">A drop-in skill for developers and host agents that need Claude Code, Codex, Grok Build, Antigravity, Vercel fx, or any <code>SKILL.md</code> host to drive the xAI Grok Build CLI in headless mode.</p>
+        <blockquote class="definition" id="definition">
+          grok-build skill is a drop-in Agent Skill for Claude Code, Grok Build, Antigravity, Codex, Vercel fx, and any host that reads SKILL.md files. It teaches those agents how to drive the xAI Grok Build CLI from the terminal in headless mode, including image and video generation, coding tasks, sessions, and when to prefer native Grok tools instead of shelling out.
+        </blockquote>
+        <div class="install">
+          <div class="install-bar">
+            <span>Linux and macOS</span>
+            <button class="copy" type="button" data-copy="install-cmd">Copy</button>
+          </div>
+          <pre id="install-cmd"><code>curl -fsSL https://<wbr>raw.githubusercontent.com/<wbr>pedroknigge/<wbr>grok-build-skill/<wbr>main/<wbr>install.sh | bash</code></pre>
+        </div>
+        <div class="actions">
+          <a class="btn" href="https://github.com/pedroknigge/grok-build-skill">View the repository</a>
+          <a class="btn" href="#install">Install and first use</a>
+        </div>
+        <p class="note">Skill 3.3 targets Grok Build CLI 1.0.48. Default model <code>grok-4.7</code>. Latest GitHub Release: v3.2.0. The curl one-liner tracks <code>main</code>.</p>
+      </section>
+
+      <section id="what">
+        <h2>What is grok-build skill?</h2>
+        <div class="stack">
+          <p>grok-build skill is a drop-in Agent Skill for Claude Code, Grok Build, Antigravity, Codex, Vercel fx, and any host that reads SKILL.md files. It teaches those agents how to drive the xAI Grok Build CLI from the terminal in headless mode, including image and video generation, coding tasks, sessions, and when to prefer native Grok tools instead of shelling out.</p>
+          <p>Once installed, the host learns CLI delegation for Grok Build CLI headless mode, Grok CLI image and video generation, streaming JSON, UUID sessions, Grok Build ACP notes, and Codex Grok Build integration through an <code>AGENTS.md</code> block. Grok remains the CLI being driven.</p>
+        </div>
+      </section>
+
+      <section id="how">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Install the skill</h3>
+            <p>The installer writes one real copy to <code>~/.agents/skills/grok-build</code>. Claude Code gets a symlink adapter. Codex gets an embedded <code>AGENTS.md</code> block.</p>
+          </li>
+          <li>
+            <h3>The host loads the skill</h3>
+            <p>Claude Code, Grok Build, and Antigravity invoke <code>/grok-build</code>. Vercel fx uses <code>$grok-build</code>. Other hosts that read <code>.agents/skills</code> load the same copy.</p>
+          </li>
+          <li>
+            <h3>Prefer native tools when they already cover the request</h3>
+            <p>On a capable Grok host, use native image tools, subagents, plan mode, and MCP tools before shelling out.</p>
+          </li>
+          <li>
+            <h3>Delegate with <code>grok -p</code></h3>
+            <p>When a separate Grok session is useful, the host runs headless recipes: discover models, use UUID sessions, stream JSON, and isolate with <code>--worktree</code> when needed.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="example">
+        <h2>Example</h2>
+        <div class="stack">
+          <p>From the skill references, a CLI image request looks like this when native host image tools are not the right path:</p>
+          <pre><code>grok -p "/imagine a watercolor map of a fictional medieval city, top-down" --always-approve --no-auto-update</code></pre>
+          <p>A coding delegation uses JSON output and a discovered model. The documented fallback is <code>grok-4.7</code>:</p>
+          <pre><code>MODEL="${MODEL:-grok-4.7}"
+grok -p "&lt;task&gt;" -m "$MODEL" --cwd "$REPO" --output-format json \
+  --always-approve --no-auto-update 2&gt;/dev/null | jq -r '.text // empty'</code></pre>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>Install and first use</h2>
+        <div class="stack">
+          <p>Linux and macOS use the same documented one-liner:</p>
+          <div class="install">
+            <div class="install-bar">
+              <span>Install grok-build skill</span>
+              <button class="copy" type="button" data-copy="install-cmd-2">Copy</button>
+            </div>
+            <pre id="install-cmd-2"><code>curl -fsSL https://<wbr>raw.githubusercontent.com/<wbr>pedroknigge/<wbr>grok-build-skill/<wbr>main/<wbr>install.sh | bash</code></pre>
+          </div>
+          <p>From a clone, preferred for development and checksum verification:</p>
+          <pre><code>git clone https://github.com/pedroknigge/grok-build-skill.git
+cd grok-build-skill
+./install.sh</code></pre>
+          <p>Prerequisites: Grok Build CLI 1.0.48 on PATH and a logged-in session.</p>
+          <pre><code>curl -fsSL https://x.ai/cli/install.sh | bash
+grok login
+grok doctor
+grok inspect
+grok models</code></pre>
+          <p>First use: in Claude Code, Grok Build, or Antigravity, run <code>/grok-build</code>. On Vercel fx, run <code>$grok-build</code>. Then ask the host to generate an image with Grok, run Grok headless, or delegate a coding task to the <code>grok</code> CLI.</p>
+          <p>Project-local install: <code>./install.sh --project</code>. Duplicate cleanup: <code>./install.sh doctor</code> and <code>./install.sh doctor --fix</code>.</p>
+        </div>
+      </section>
+
+      <section id="when">
+        <h2>When to use it and how it differs</h2>
+        <div class="stack">
+          <p>Use the <code>grok</code> CLI when you want to delegate work to a separate Grok agent with its own context, tools, and model: image or video via <code>/imagine</code> and <code>/imagine-video</code>, coding or repo Q&amp;A, scripted multi-step work with machine-readable output, multi-turn UUID sessions, or a session git worktree.</p>
+          <p>Do not use the CLI when native host tools already cover the request, such as simple edits, a local terminal, host web search, or host image tools.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Capability</th>
+                  <th>CLI delegation</th>
+                  <th>Native Grok alternative</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Image / video</td>
+                  <td><code>grok -p "/imagine ..."</code></td>
+                  <td><code>image_gen</code>, <code>image_to_video</code></td>
+                </tr>
+                <tr>
+                  <td>Repo Q&amp;A / coding</td>
+                  <td><code>grok -p "..." --cwd "$REPO" --output-format json</code></td>
+                  <td>Direct tools and subagents</td>
+                </tr>
+                <tr>
+                  <td>Structured output</td>
+                  <td><code>--json-schema</code></td>
+                  <td>Native tool results</td>
+                </tr>
+                <tr>
+                  <td>Isolation</td>
+                  <td><code>--worktree</code> creates a git worktree</td>
+                  <td>Subagent isolation</td>
+                </tr>
+                <tr>
+                  <td>Quality</td>
+                  <td>Host multi-run and tests; no <code>--best-of-n</code> or <code>--check</code></td>
+                  <td>Parallel native subagents</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Limits: CLI 1.0 errors on <code>--best-of-n</code>, <code>--check</code>, and <code>--self-verify</code>. The skill is not a replacement for Grok Build itself and does not wrap the TUI. Headless ACP flags are outside the skill’s <code>-p</code> recipes; <code>grok agent stdio</code> is ACP, and most hosts stay on <code>-p</code>.</p>
+        </div>
+      </section>
+
+      <section class="faq" id="faq">
+        <h2>FAQ</h2>
+        <details>
+          <summary>What is grok-build skill?</summary>
+          <p>grok-build skill is a drop-in Agent Skill for Claude Code, Grok Build, Antigravity, Codex, Vercel fx, and any host that reads SKILL.md files. It teaches those agents how to drive the xAI Grok Build CLI from the terminal in headless mode, including image and video generation, coding tasks, sessions, and when to prefer native Grok tools instead of shelling out.</p>
+        </details>
+        <details>
+          <summary>Which agents can use it?</summary>
+          <p>Claude Code, Grok Build, Antigravity (agy), Vercel fx, Codex CLI, and other SKILL.md hosts that read .agents/skills. Claude Code loads a symlink adapter at ~/.claude/skills/grok-build. Codex receives an embedded block in ~/.codex/AGENTS.md. Invocation is /grok-build on Claude Code, Grok Build, and Antigravity, and $grok-build on Vercel fx.</p>
+        </details>
+        <details>
+          <summary>What are the prerequisites?</summary>
+          <p>Grok Build CLI 1.0.48 on PATH (grok --version) and a logged-in session via grok login, grok login --device-auth, or grok login --oauth. Install the CLI with curl -fsSL https://x.ai/cli/install.sh | bash. This skill focuses on the logged-in headless flow. XAI_API_KEY is only a fallback when no session token is active.</p>
+        </details>
+        <details>
+          <summary>When should an agent use native Grok tools instead of the CLI?</summary>
+          <p>Prefer native tools when the host is a capable Grok: image_gen, image_edit, image_to_video, and reference_to_video for images and video; native subagents, todo_write, and plan mode for parallel work; search_tool then use_tool for MCP; and background shell plus monitor primitives for long operations. Still use grok -p when you want a separate model or context, auditable CLI output from Claude, Codex, AGY, or scripts, multi-turn UUID sessions, or features easiest as a full Grok prompt. Do not use the CLI when native host tools already cover the request.</p>
+        </details>
+        <details>
+          <summary>Can it generate images and videos?</summary>
+          <p>Yes, through the CLI when needed: grok -p "/imagine ..." --always-approve and /imagine-video. Prefer native host image tools when they are available.</p>
+        </details>
+        <details>
+          <summary>How do I remove duplicate installs?</summary>
+          <p>Run ./install.sh doctor to list leftovers, then ./install.sh doctor --fix to move owned duplicates and legacy copies to trash. doctor writes nothing. --fix moves files; it never deletes them. Restore a moved copy from ~/.agents/.skill-trash/. Foreign folders are listed and never touched.</p>
+        </details>
+        <details>
+          <summary>Which version is current on main versus the latest GitHub Release?</summary>
+          <p>Skill 3.3 on main targets Grok Build CLI 1.0.48 and is dated 2026-10-01 in CHANGELOG.md, with unreleased installer updates dated 2027-01-01 and 2027-01-02. The latest GitHub Release is v3.2.0. The public curl one-liner tracks main, not the latest tag.</p>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Skill 3.3 (2026-10-01) · installer contract notes 2027-01-02 · latest GitHub Release v3.2.0 · MIT licensed · Pedro Knigge’s skill for driving the xAI Grok Build CLI</p>
+      <nav class="footer-links" aria-label="Project">
+        <a href="https://github.com/pedroknigge/grok-build-skill">Repository</a>
+        <a href="https://github.com/pedroknigge/grok-build-skill#readme">Documentation</a>
+        <a href="https://github.com/pedroknigge/grok-build-skill/releases">GitHub Releases</a>
+        <a href="https://github.com/pedroknigge/grok-build-skill/blob/main/LICENSE">License</a>
+        <a href="llms.txt">llms.txt</a>
+        <a href="llms-full.txt">llms-full.txt</a>
+      </nav>
+      <nav class="related" aria-label="Related projects">
+        <a href="https://pedroknigge.github.io/orderfield/">Orderfield</a>
+        <a href="https://pedroknigge.github.io/documentation-manager/">Documentation Manager</a>
+        <a href="https://pedroknigge.github.io/pregate/">Pregate</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="assets/main.js" defer></script>
+</body>
+</html>

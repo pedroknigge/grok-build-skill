@@ -46,6 +46,9 @@ Canonical **product** surface (what hosts load): [`skills/grok-build/SKILL.md`](
 | `scripts/install-smoke.sh` | [validation-ci](./docs/features/validation-ci/README.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | |
 | `scripts/sync-check-cli.sh` | [validation-ci](./docs/features/validation-ci/README.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | |
 | `.github/workflows/ci.yml` | [validation-ci](./docs/features/validation-ci/README.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | |
+| `site/` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | GitHub Pages landing; not installed with the skill |
+| `tests/test_site.py` | [validation-ci](./docs/features/validation-ci/README.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | |
+| `.github/workflows/pages.yml` | [PUBLISH.md](./PUBLISH.md) | [validation-ci](./docs/features/validation-ci/README.md) | Real | Pages source must be GitHub Actions |
 | `SHA256SUMS` | [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | |
 | `~/.agents/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | canonical copy |
 | `~/.claude/skills/grok-build` | [README.md](./README.md) · [PUBLISH.md](./PUBLISH.md) | [installer](./docs/features/installer/README.md) | Real | Claude adapter symlink |
