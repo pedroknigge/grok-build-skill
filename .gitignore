@@ -5,3 +5,5 @@ node_modules/
 .grok/
 .orderfield/
 .agents/.skill-trash/
+__pycache__/
+*.pyc
